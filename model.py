@@ -395,7 +395,7 @@ def model_3_compartmental_v3(delta_t, sampling_rate, l_res_rates, l_res_weights,
             set_phase2[:,i_2] = [thetaAD1, thetaAD2, thetaBD1, thetaBD2, thetaE1, thetaE2,
                                  betaAD1, betaAD2, betaBD1, betaBD2, betaE1, betaE2]
             J_phase2[:,i_2] = [DE110, DE120, DE210, DE220, EE110, EE120, EE210, EE220,
-                               EP110, EP120, EP210, EP220, DSA110, DSA120, DSA210, DSB220, DSB110, DSB120, DSB210, DSB220]
+                               EP110, EP120, EP210, EP220, DSA110, DSA120, DSA210, DSA220, DSB110, DSB120, DSB210, DSB220]
 
             i_2 = i_2 + 1
             counter2 = 0  # restart

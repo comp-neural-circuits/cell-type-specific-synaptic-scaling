@@ -709,7 +709,7 @@ def plot_all_3_compartmental(t, res_rates, res_weights, av_threshold, stim_times
     plt.ylabel('Currents', fontsize=font_size_label, **hfont)
     # ax.legend([(I_A1, I_A2), (I_B1, I_B2), (I_E1, I_E2), rb, r_at],
     ax.legend([(I_A1, I_A2), (I_B1, I_B2), (I_E1, I_E2), rb],
-              [r'$I_{A1}$, $I_{A2}$', r'$I_{B1}$, $I_{BD2}$', r'$I_{E1}$, $I_{E2}$'],
+              [r'$I_{A1}$, $I_{A2}$', r'$I_{B1}$, $I_{B2}$', r'$I_{E1}$, $I_{E2}$'],
               handler_map={tuple: HandlerTuple(ndivide=None)},
               fontsize=legend_size, loc='upper left', handlelength=5)
     plt.tight_layout()
@@ -1109,11 +1109,11 @@ def plot_all_3_compartmental(t, res_rates, res_weights, av_threshold, stim_times
         mag_of_y = ax.yaxis.get_offset_text()
         mag_of_y.set_size(font_size_1)
 
-        wAS11, = ax.plot(l_time_points_phase2, l_J_BS11, linewidth=plot_line_width, color=color_list[4])
-        wAS12, = ax.plot(l_time_points_phase2, l_J_BS12, '--', linewidth=plot_line_width, color=color_list[4])
-        wAS21, = ax.plot(l_time_points_phase2, l_J_BS21, '--', linewidth=plot_line_width, color=color_list[5])
-        wAS22, = ax.plot(l_time_points_phase2, l_J_BS22, linewidth=plot_line_width, color=color_list[5])
-        ax.legend([(wAS11, wAS12), (wAS21, wAS22)],
+        wBS11, = ax.plot(l_time_points_phase2, l_J_BS11, linewidth=plot_line_width, color=color_list[4])
+        wBS12, = ax.plot(l_time_points_phase2, l_J_BS12, '--', linewidth=plot_line_width, color=color_list[4])
+        wBS21, = ax.plot(l_time_points_phase2, l_J_BS21, '--', linewidth=plot_line_width, color=color_list[5])
+        wBS22, = ax.plot(l_time_points_phase2, l_J_BS22, linewidth=plot_line_width, color=color_list[5])
+        ax.legend([(wBS11, wBS12), (wBS21, wBS22)],
                   [r'$w_{B_{1}S_{1}}$, $w_{B_{1}S_{2}}$', r'$w_{B_{2}S_{1}}$, $w_{B_{2}S_{2}}$'],
                   handler_map={tuple: HandlerTuple(ndivide=None)}, fontsize=legend_size,
                   loc='upper right', handlelength=3)

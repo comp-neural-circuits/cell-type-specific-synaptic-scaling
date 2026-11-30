@@ -151,9 +151,9 @@ def analyze_model(hour_sim, flags_list, flags_theta=(1,1), dir_data=r'\figures\d
     for flags in flags_list:
         id, title = determine_name(flags)
         if ratio_SST_E_modulation:
-            name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","") + "_" + str(E_fixed_value).replace(".","") + "_" + str(SST_fixed_value).replace(".","")
+            name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","") + "_" + str(E_fixed_value).replace(".","") + "_" + str(SST_fixed_value).replace(".","") + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
         else:
-            name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","")
+            name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","") + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
 
         print('*****', title, '*****')
 
@@ -338,7 +338,7 @@ def analyze_model_timescales(hour_sim, flags_list, flags_theta=(1,1), dir_data=r
             l_res_weights = (J_EE_phase1, J_phase2)
             for flags in flags_list:
                 id, title = determine_name(flags)
-                name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","") + '_theta_' + str(int(tau_theta/3600)).replace(".","") + '_beta_' + str(int(tau_beta/3600)).replace(".","")
+                name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","") + '_theta_' + str(int(tau_theta/3600)).replace(".","") + '_beta_' + str(int(tau_beta/3600)).replace(".","") + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
 
                 print('*****', title, '*****')
 
@@ -509,7 +509,7 @@ def analyze_model_3_compartmental_v3(hour_sim, flags_list, dir_data=r'\figures\d
     I_phase1 = np.zeros((6, n_time_points_stim), dtype=np.float32)  # IAD1, IAD2, IBD1, IBD2, IE1, IE2
     J_exc_phase1 = np.zeros((8, n_time_points_stim), dtype=np.float32)  # WDE11,WDE12,WDE21,WDE22,WEE11,WEE12,WEE21,WEE22
     r_phase2 = np.zeros((6, n_time_points_phase2), dtype=np.float32)  # rE1,rE2,rP1,rP2,rS1,rS2
-    set_phase2 = np.zeros((12, n_time_points_phase2), dtype=np.float32) # thetaDD1,thetaDD2,thetaBD1,thetaBD2,thetaE1,thetaE2,betaAD1,betaAD2,betaBD1,betaBD2,betaE1,betaE2
+    set_phase2 = np.zeros((12, n_time_points_phase2), dtype=np.float32) # thetaAD1,thetaAD2,thetaBD1,thetaBD2,thetaE1,thetaE2,betaAD1,betaAD2,betaBD1,betaBD2,betaE1,betaE2
     I_phase2 = np.zeros((6, n_time_points_phase2), dtype=np.float32) # IAD1, IAD2, IBD1, IBD2, IE1, IE2
     J_phase2 = np.zeros((20, n_time_points_phase2),
                         dtype=np.float32)  # WDE11,WDE12,WDE21,WDE22,WEE11,WEE12,WEE21,WEE22,WEP11,WEP12,WEP21,WEP22,WES11,WES12,WES21,WES22
@@ -527,7 +527,7 @@ def analyze_model_3_compartmental_v3(hour_sim, flags_list, dir_data=r'\figures\d
 
     for flags in flags_list:
         id, title = determine_name(flags)
-        name = 'Case' + id + '_' + str(hour_sim) + 'h' # + '_k' + str(K).replace(".","") + '_td' + str(g_top_down_to_S)
+        name = 'Case' + id + '_' + str(hour_sim) + 'h' + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST)) # + '_k' + str(K).replace(".","") + '_td' + str(g_top_down_to_S)
         print('*****', title, '*****')
 
         if run_simulation:
@@ -620,9 +620,9 @@ def plot_testing_at_regular_intervals(flags_list, flags_theta=(1,1), dir_data=r'
         (ratio_SST_E_modulation, E_fixed_value, SST_fixed_value) = extra_modulation_variables
         id, title = determine_name(flags)
         if ratio_SST_E_modulation:
-            name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + "_" + str(E_fixed_value).replace(".","") + "_" + str(SST_fixed_value).replace(".","")
+            name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + "_" + str(E_fixed_value).replace(".","") + "_" + str(SST_fixed_value).replace(".","") + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
         else:
-            name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","")
+            name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
 
         l_delta_rE1 = []
 
@@ -826,7 +826,7 @@ def plot_testing_at_regular_intervals_timescales(flags_list, flags_theta=(1,1), 
         for tau_theta in tau_theta_list:
             for flags in flags_list:
                 id, title = determine_name(flags)
-                name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + '_theta_' + str(int(tau_theta/3600)).replace(".","") + '_beta_' + str(int(tau_beta/3600)).replace(".","") 
+                name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + '_theta_' + str(int(tau_theta/3600)).replace(".","") + '_beta_' + str(int(tau_beta/3600)).replace(".","") + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
 
                 l_delta_rE1 = []
 
@@ -1013,7 +1013,7 @@ def plot_testing_at_regular_intervals_dendrites_v3(flags_list, flags_theta=(1,1)
 
     for flags in flags_list:
         id, title = determine_name(flags)
-        name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + '_td'
+        name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
 
         l_delta_rE1 = []
 
@@ -1103,7 +1103,7 @@ def plot_testing_at_regular_intervals_dendrites_v3(flags_list, flags_theta=(1,1)
                 I_phase1 = np.zeros((6, n_time_points_stim), dtype=np.float32)  # IAD1, IAD2, IBD1, IBD2, IE1, IE2
                 J_exc_phase1 = np.zeros((8, n_time_points_stim), dtype=np.float32)  # WDE11,WDE12,WDE21,WDE22,WEE11,WEE12,WEE21,WEE22
                 r_phase2 = np.zeros((6, n_time_points_phase2), dtype=np.float32)  # rE1,rE2,rP1,rP2,rS1,rS2
-                set_phase2 = np.zeros((12, n_time_points_phase2), dtype=np.float32) # thetaDD1,thetaDD2,thetaBD1,thetaBD2,thetaE1,thetaE2,betaAD1,betaAD2,betaBD1,betaBD2,betaE1,betaE2
+                set_phase2 = np.zeros((12, n_time_points_phase2), dtype=np.float32) # thetaAD1,thetaAD2,thetaBD1,thetaBD2,thetaE1,thetaE2,betaAD1,betaAD2,betaBD1,betaBD2,betaE1,betaE2
                 I_phase2 = np.zeros((6, n_time_points_phase2), dtype=np.float32) # IAD1, IAD2, IBD1, IBD2, IE1, IE2
                 J_phase2 = np.zeros((20, n_time_points_phase2),
                                     dtype=np.float32)  # WDE11,WDE12,WDE21,WDE22,WEE11,WEE12,WEE21,WEE22,WEP11,WEP12,WEP21,WEP22,WES11,WES12,WES21,WES22
@@ -1203,7 +1203,7 @@ def plot_testing_at_regular_intervals_weights(ww_weights,flags_list, plastic_fla
     # print('Simulation started.')
     for flags in flags_list:
         id, title = determine_name(flags)
-        name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + "_"
+        name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + "_" + ('' if modulation_SST == 0 else '_mod' + str(modulation_SST))
         name += '_'.join(str(weight).replace(".","") for weight in ww_weights)
 
         l_delta_rE1 = []
