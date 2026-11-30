@@ -8,7 +8,7 @@ from util import *
 @jit(nopython=True) # ensures that the function is compiled without using the Python interpreter ("nopython" mode). If Numba encounters any code that cannot be translated to machine code, it will raise an error.
 def model(delta_t, sampling_rate, l_res_rates, l_res_weights, sim_duration, weights, g,
           g_stim, stim_times, taus, beta_K, rheobases,
-          flags=(0, 0, 0, 0, 0, 0), flags_theta = (1,1)):
+          flags=(0, 0, 0, 0, 0, 0), flags_theta = (1,1), flag_different_plasticity_rules=False):
     
     ##### Initializing the setup
     (sampling_rate_stim, sampling_rate_sim) = sampling_rate
@@ -218,10 +218,16 @@ def model(delta_t, sampling_rate, l_res_rates, l_res_weights, sim_duration, weig
         ES22  = ES220 + ss2_s*ES220
 
         # Hebbian terms are calculated and applied
-        heb_term11 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E1 - r_baseline) * E1
-        heb_term12 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E1 - r_baseline) * E2
-        heb_term21 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E2 - r_baseline) * E1
-        heb_term22 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E2 - r_baseline) * E2
+        if flag_different_plasticity_rules:
+            heb_term11 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E1 - r_baseline) * (E1 - r_baseline)
+            heb_term12 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E1 - r_baseline) * (E2 - r_baseline)
+            heb_term21 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E2 - r_baseline) * (E1 - r_baseline)
+            heb_term22 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E2 - r_baseline) * (E2 - r_baseline)
+        else:
+            heb_term11 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E1 - r_baseline) * E1
+            heb_term12 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E1 - r_baseline) * E2
+            heb_term21 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E2 - r_baseline) * E1
+            heb_term22 = hebbian_flag * learning_rate * delta_t * (1 / tau_plas) * (E2 - r_baseline) * E2
 
         EE11 = EE110 + heb_term11
         EE12 = EE120 + heb_term12

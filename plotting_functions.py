@@ -1484,6 +1484,7 @@ def change_in_reactivation_every_h_vslides(l_time_points_phase2, hour_sims, l_de
     ax.legend(handler_map={tuple: HandlerTuple(ndivide=None)}, fontsize=legend_size,loc='lower center', bbox_to_anchor=(0.5, 1.05), handlelength=3)
 
     plt.tight_layout()
+    print(name + '_delta_reactivation_color' + format)
     plt.savefig(name + '_delta_reactivation_color' + format)
     plt.show()
     plt.close()

@@ -1,13 +1,15 @@
-import os
-# Current directory is defined
+import os, sys
+# This script lives in cluster_running/; add the repo root to the path so the
+# core modules (model_analysis, plotting_functions, ...) import from there.
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+# Output directory for cluster runs — set this to your own working path.
 # directory = os.getcwd() + "/"
 directory = "/home/ge74coy/mnt/nasgroup/labmembers/fabioveneto/synaptic_scaling/strong_connection/"
 os.chdir(directory)
 
 from model_analysis import *
 from plotting_functions import *
-
-import sys 
 
 def weights_run_all_together_v1(w_EP_within,w_EP_cross, w_ES_within,w_ES_cross, w_EE_within, w_EE_cross):
     plastic_flag = True

@@ -9,7 +9,7 @@ import os
 import pickle
 
 def analyze_model(hour_sim, flags_list, flags_theta=(1,1), dir_data=r'\figures\data\\', dir_plot=r'\figures\\',
-                  K=0.25, flag_only_S_on=False, run_simulation=True, save_results = False, plot_results=False,modulation_SST=0):
+                  K=0.25, flag_only_S_on=False, run_simulation=True, save_results = False, plot_results=False,modulation_SST=0, flag_different_plasticity_rules=False, extra_modulation_variables=(False,1,0)):
     """
     :param hour_sim: Defines how many hours does the simulation lasts
     :param flags_list: contains a list of tuples. Each tuple is a collection of all the flags (e.g. synaptic scaling, hebbian learning, ...)
@@ -70,17 +70,25 @@ def analyze_model(hour_sim, flags_list, flags_theta=(1,1), dir_data=r'\figures\d
     # Timepoints of the onset (first column) and offset (second column) of the first (first row) and second (second) stimuli.
     stim_times = np.array([[5, 5 + stim_duration],
                            [int(hour_sim * 60 * 60) + 5, int(hour_sim * 60 * 60) + 5 + stim_duration]]).reshape(2, 2)
-
+    
+    (ratio_SST_E_modulation, E_fixed_value, SST_fixed_value) = extra_modulation_variables
+    if ratio_SST_E_modulation:
+        g_stim_E = np.array([(E_fixed_value, 0), (0, E_fixed_value)])
+        g_stim_SST_extra = np.array([(SST_fixed_value, 0), (0, SST_fixed_value)])
+    else:
+        g_stim_E = np.array([(1, 0), (0, 1)])
+        g_stim_SST_extra = np.array([(0, 0), (0, 0)])
     # The stimuli are given as inputs to the populations.
-    g_stim_E = np.array([(1, 0), (0, 1)])
-    g_stim_P = np.array([(0.5, 0), (0, 0.5)])
+    # g_stim_E = np.array([(1, 0), (0, 1)]) + g_stim_E_extra #bottom-up + extra
+    g_stim_P = np.array([(0.5, 0), (0, 0.5)]) #bottom-up
     if modulation_SST == 0:
-        g_stim_S = np.array([(0, 0), (0, 0)])
+        g_stim_S = np.array([(0, 0), (0, 0)]) + g_stim_SST_extra #top-down
     elif modulation_SST > 0:
         g_stim_S = np.array([(0.5, 0), (0, 0.5)])
     elif modulation_SST < 0:
         g_stim_S = np.array([(-0.5, 0), (0, -0.5)])
     g_stim = (g_stim_E, g_stim_P, g_stim_S)
+
 
     # Time constants
     tau_E = 0.02  # time constant of E population firing rate in seconds(20ms)
@@ -142,7 +150,10 @@ def analyze_model(hour_sim, flags_list, flags_theta=(1,1), dir_data=r'\figures\d
 
     for flags in flags_list:
         id, title = determine_name(flags)
-        name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","")
+        if ratio_SST_E_modulation:
+            name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","") + "_" + str(E_fixed_value).replace(".","") + "_" + str(SST_fixed_value).replace(".","")
+        else:
+            name = 'Case' + id + '_' + str(hour_sim) + 'h' + '_k' + str(K).replace(".","")
 
         print('*****', title, '*****')
 
@@ -153,14 +164,14 @@ def analyze_model(hour_sim, flags_list, flags_theta=(1,1), dir_data=r'\figures\d
 
             #All flags = 0 and simulation is 30 seconds long. It is used to evaluate what happens when activating E1 what's the response of E2. Afterwards it is evaluating the av_threshold given the result
             model(delta_t, sampling_rate, l_res_rates, l_res_weights, int(30 * (1 / delta_t)), weights,
-                  back_inputs, g_stim, stim_times, taus, K, rheobases, flags=(0,0,0,0,0,0), flags_theta=flags_theta)
+                  back_inputs, g_stim, stim_times, taus, K, rheobases, flags=(0,0,0,0,0,0), flags_theta=flags_theta, flag_different_plasticity_rules=flag_different_plasticity_rules)
 
             idx_av_threshold = int(15 * (1 / delta_t) * (1 / sampling_rate_stim))
             # av_threshold = r_phase1[1][idx_av_threshold] * 1.15 #it is defined with an extra 15% for old reason. not required anymore
             av_threshold = r_phase1[1][idx_av_threshold]
 
             model(delta_t, sampling_rate, l_res_rates, l_res_weights, int(sim_duration * (1 / delta_t)), weights,
-                  back_inputs, g_stim, stim_times, taus, K, rheobases, flags=flags, flags_theta=flags_theta)
+                  back_inputs, g_stim, stim_times, taus, K, rheobases, flags=flags, flags_theta=flags_theta, flag_different_plasticity_rules=flag_different_plasticity_rules)
 
             if save_results:
                 l_results = [l_time_points_stim, l_time_points_phase2, delta_t, sampling_rate, l_res_rates,
@@ -560,7 +571,7 @@ def analyze_model_3_compartmental_v3(hour_sim, flags_list, dir_data=r'\figures\d
 
 def plot_testing_at_regular_intervals(flags_list, flags_theta=(1,1), dir_data=r'\figures\data\\', dir_plot=r'\figures\\',
                                       K=0.25, flag_only_S_on=False, run_simulation=True,
-                                      save_results = False, plot_results=False,modulation_SST=0):
+                                      save_results = False, plot_results=False,modulation_SST=0,flag_different_plasticity_rules=False, extra_modulation_variables=(False,1,0)):
 
     """
     :param hour_sim: Defines how many hours does the simulation lasts
@@ -606,8 +617,12 @@ def plot_testing_at_regular_intervals(flags_list, flags_theta=(1,1), dir_data=r'
     hour_sims = np.arange(48) + 1
 
     for flags in flags_list:
+        (ratio_SST_E_modulation, E_fixed_value, SST_fixed_value) = extra_modulation_variables
         id, title = determine_name(flags)
-        name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","")
+        if ratio_SST_E_modulation:
+            name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","") + "_" + str(E_fixed_value).replace(".","") + "_" + str(SST_fixed_value).replace(".","")
+        else:
+            name = 'Case' + id + '_test_every_h' + '_k' + str(K).replace(".","")
 
         l_delta_rE1 = []
 
@@ -637,10 +652,17 @@ def plot_testing_at_regular_intervals(flags_list, flags_theta=(1,1), dir_data=r'
                                        [int(hour_sim * 60 * 60) + 5, int(hour_sim * 60 * 60) + 5 + stim_duration]]).reshape(2, 2)
 
                 # The stimuli are given as inputs to the populations.
-                g_stim_E = np.array([(1, 0), (0, 1)])
-                g_stim_P = np.array([(0.5, 0), (0, 0.5)])
+                if ratio_SST_E_modulation:
+                    g_stim_E = np.array([(E_fixed_value, 0), (0, E_fixed_value)])
+                    g_stim_SST_extra = np.array([(SST_fixed_value, 0), (0, SST_fixed_value)])
+                else:
+                    g_stim_E = np.array([(1, 0), (0, 1)])
+                    g_stim_SST_extra = np.array([(0, 0), (0, 0)])
+                # The stimuli are given as inputs to the populations.
+                # g_stim_E = np.array([(1, 0), (0, 1)]) + g_stim_E_extra #bottom-up + extra
+                g_stim_P = np.array([(0.5, 0), (0, 0.5)]) #bottom-up
                 if modulation_SST == 0:
-                    g_stim_S = np.array([(0, 0), (0, 0)])
+                    g_stim_S = np.array([(0, 0), (0, 0)]) + g_stim_SST_extra
                 elif modulation_SST > 0:
                     g_stim_S = np.array([(0.5, 0), (0, 0.5)])
                 elif modulation_SST < 0:
@@ -704,14 +726,14 @@ def plot_testing_at_regular_intervals(flags_list, flags_theta=(1,1), dir_data=r'
                 l_res_weights = (J_EE_phase1, J_phase2)
 
                 model(delta_t, sampling_rate, l_res_rates, l_res_weights, int(30 * (1 / delta_t)), weights,
-                      back_inputs, g_stim, stim_times, taus, K, rheobases, flags=(0,0,0,0,0,0), flags_theta=flags_theta)
+                      back_inputs, g_stim, stim_times, taus, K, rheobases, flags=(0,0,0,0,0,0), flags_theta=flags_theta, flag_different_plasticity_rules=flag_different_plasticity_rules)
 
                 idx_av_threshold = int(15 * (1 / delta_t) * (1 / sampling_rate_stim))
                 # av_threshold = r_phase1[1][idx_av_threshold] * 1.15 #it is defined with an extra 15% for old reason. not required anymore
                 av_threshold = r_phase1[1][idx_av_threshold]
 
                 model(delta_t, sampling_rate, l_res_rates, l_res_weights, int(sim_duration * (1 / delta_t)), weights,
-                      back_inputs, g_stim, stim_times, taus, K, rheobases, flags=flags, flags_theta=flags_theta)
+                      back_inputs, g_stim, stim_times, taus, K, rheobases, flags=flags, flags_theta=flags_theta, flag_different_plasticity_rules=flag_different_plasticity_rules)
 
                 l_delta_rE1.append(np.max(r_phase3[0][int(stim_times[0][0] * (1 / (delta_t * sampling_rate_stim))):
                                                int(stim_times[0][1] * (1 / (delta_t * sampling_rate_stim)))]).copy())

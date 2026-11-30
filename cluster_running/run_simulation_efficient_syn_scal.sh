@@ -1,12 +1,12 @@
 #!/bin/bash
 
 # Read the parameter values from the txt file
-parameter_file="param3.txt"
+parameter_file="param_total_plastic.txt"
 
 # Define the function to execute the Julia script
 run_simulation() {
     parameter=$1
-    nice python3 /home/ge74coy/mnt/naspersonal/Code/synaptic_scaling/parameter_exploration.py "$parameter"
+    nice python3 "$(dirname "$0")/parameter_exploration.py" "$parameter"
 }
 
 # Set the time to wait (in seconds) after each process
